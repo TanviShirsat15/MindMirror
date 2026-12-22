@@ -15,9 +15,17 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = "http://localhost:5173"
     JWT_SECRET: str = ""
     JWT_EXPIRE_MINUTES: int = 60
+    DATABASE_URL: str = ""
 
     @property
     def database_url(self) -> str:
+        if self.DATABASE_URL:
+            url = self.DATABASE_URL.strip()
+            if url.startswith("postgres://"):
+                return "postgresql+psycopg://" + url[len("postgres://"):]
+            if url.startswith("postgresql://"):
+                return "postgresql+psycopg://" + url[len("postgresql://"):]
+            return url
         return f"mysql+pymysql://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
 
     model_config = SettingsConfigDict(

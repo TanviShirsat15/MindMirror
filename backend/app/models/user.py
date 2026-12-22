@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, DateTime, String, func
+from sqlalchemy import BigInteger, Boolean, DateTime, String, func, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -35,7 +35,7 @@ class User(Base):
         Boolean,
         nullable=False,
         default=True,
-        server_default="1",
+        server_default=true(),
     )
 
     created_at: Mapped[datetime] = mapped_column(

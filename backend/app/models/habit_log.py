@@ -4,6 +4,7 @@ from decimal import Decimal
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    false,
     Date,
     DateTime,
     ForeignKey,
@@ -52,7 +53,7 @@ class HabitLog(Base):
         Boolean,
         nullable=False,
         default=False,
-        server_default="0",
+        server_default=false(),
     )
 
     created_at: Mapped[datetime] = mapped_column(

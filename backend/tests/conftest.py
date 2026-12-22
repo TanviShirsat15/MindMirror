@@ -1,3 +1,4 @@
+import os
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -10,12 +11,26 @@ from app.main import limiter
 import app.models
 
 
-TEST_DATABASE_URL = (
-    f"mysql+pymysql://"
-    f"{settings.DB_USER}:{settings.DB_PASSWORD}@"
-    f"{settings.DB_HOST}:{settings.DB_PORT}/"
-    f"mindmirror_test_db"
-)
+def _build_test_database_url() -> str:
+    env_url = os.getenv("TEST_DATABASE_URL", "").strip()
+    if env_url:
+        if env_url.startswith("postgres://"):
+            env_url = "postgresql+psycopg://" + env_url[len("postgres://"):]
+        elif env_url.startswith("postgresql://"):
+            env_url = "postgresql+psycopg://" + env_url[len("postgresql://"):]
+        if settings.DATABASE_URL and env_url == settings.DATABASE_URL.strip():
+            raise RuntimeError("Refusing to run tests against production DATABASE_URL")
+        return env_url
+
+    return (
+        f"mysql+pymysql://"
+        f"{settings.DB_USER}:{settings.DB_PASSWORD}@"
+        f"{settings.DB_HOST}:{settings.DB_PORT}/"
+        f"mindmirror_test_db"
+    )
+
+
+TEST_DATABASE_URL = _build_test_database_url()
 
 test_engine = create_engine(
     TEST_DATABASE_URL,

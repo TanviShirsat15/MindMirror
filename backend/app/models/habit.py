@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Numeric, String, func
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Numeric, String, func, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -48,7 +48,7 @@ class Habit(Base):
         Boolean,
         nullable=False,
         default=True,
-        server_default="1",
+        server_default=true(),
     )
 
     deactivated_at: Mapped[datetime | None] = mapped_column(
